@@ -1,0 +1,48 @@
+backend: onnxruntime   # onnxruntime | mnn
+use_angle_cls: false
+
+models:
+  det: models/onnx/det.onnx
+  cls: models/onnx/cls.onnx
+  rec: models/onnx/rec.onnx
+  rec_dict: models/dict/ppocr_keys_v1.txt
+  rec_inference_yml: models/paddle/rec/inference.yml
+
+runtime:
+  num_threads: 4
+  use_fp16: false
+  use_gpu: false
+  input_name: x
+
+det:
+  input_name: x
+  output_name: fetch_name_0
+  limit_type: max
+  limit_side_len: 960
+  max_side_limit: 4000
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+  thresh: 0.3
+  box_thresh: 0.6
+  unclip_ratio: 1.5
+  min_size: 3
+
+cls:
+  input_name: x
+  output_name: fetch_name_0
+  image_shape: [3, 48, 192]
+  label_list: ["0", "180"]
+  cls_thresh: 0.9
+
+rec:
+  input_name: x
+  output_name: fetch_name_0
+  image_shape: [3, 48, 320]
+  batch_size: 8
+  score_thresh: 0.5
+  blank_at: 0
+
+postprocess:
+  sort_boxes: true
+  drop_score: 0.5
+  output_json: output/ocr_result.json
